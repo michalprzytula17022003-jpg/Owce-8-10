@@ -18,7 +18,7 @@ Słowa na czacie działają same, bez bloczków „przy poleceniu czatu”:
 
 Najpierw pomaluj 5 owiec w farbiarni – gra klonuje je jako kolorowe stado. Pomalowane owce zostają przy następnym `zagroda`.
 
-- 40 owiec rozstawionych równo dookoła toru, kolory przemieszane. Owce biegną w kółko po kwadracie wokół środka, popchnięte same wracają na tor, co 20 sekund trochę przyspieszają.
+- 80 owiec rozstawionych po całej zagrodzie, kolory przemieszane. Owce chodzą same, co 20 sekund przyspieszają 1,5 raza, a ostrzyżonym co 8 sekund odrasta wełna.
 - Punkty za kłębek wełny ustala dziecko. Czarna owca wybucha.
 - Najlepszy wynik zapisuje się jako **Rekord** (na końcu rundy i w liście graczy pod Tab). „NOWY REKORD!”, gdy go pobijesz.
 - Bloczek **fajerwerki**: 16 salw z 43 wyrzutni dookoła zagrody.
@@ -54,11 +54,11 @@ owce.gdyCzarnaWybuchnie(function () {
 
 ```typescript
 owce.owceIPunkty(function () {
-    owce.wypusc(12, KolorOwcy.Czerwona, 1)
-    owce.wypusc(10, KolorOwcy.Zolta, 2)
-    owce.wypusc(6, KolorOwcy.Zielona, 5)
-    owce.wypusc(4, KolorOwcy.Niebieska, 10)
-    owce.wypusc(8, KolorOwcy.Czarna, 0)
+    owce.wypusc(24, KolorOwcy.Czerwona, 1)
+    owce.wypusc(20, KolorOwcy.Zolta, 2)
+    owce.wypusc(12, KolorOwcy.Zielona, 5)
+    owce.wypusc(8, KolorOwcy.Niebieska, 10)
+    owce.wypusc(16, KolorOwcy.Czarna, 0)
 })
 owce.runda(function () {
     owce.graj(60)

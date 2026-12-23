@@ -1,4 +1,4 @@
-// Strzyżenie Owiec | 2.1.0 | Minecraft Education
+// Strzyżenie Owiec | 3.0.0 | Minecraft Education
 /**
  * Owce – bloczki do mini-gry Strzyżenie Owiec
  */
@@ -25,13 +25,10 @@ namespace owce {
 
     let srodek: Position = null
     let punkty = [0, 0, 0, 0, 0]
-    let predkoscStart = 3
-    let predkosc = 0
-    let biegaja = false
+    let predkosc = 1 // ile razy szybciej niż na starcie
     let liczy = false
     let krok = 0
-    let ruchy = 0
-    let miejsce = 0 // ile owiec już stoi na torze
+    let miejsce = 0 // ile owiec już wypuszczono
     let naStado: () => void = null
     let naRunde: () => void = null
     let gdyBum: () => void = null
@@ -111,25 +108,6 @@ namespace owce {
         return true
     }
 
-    // Owce biegną w kółko po kwadracie 10 kratek od środka. Za każdym bokiem jest kula (selektor r):
-    // owca w kuli idzie wzdłuż boku i jest dosuwana z powrotem na tor, więc popchnięta nie wypada.
-    // Kula sięga końca poprzedniego boku (tam owca skręca), ale nie następnego.
-    function ruch() {
-        const s = predkosc / 10
-        const n = srodek.getValue(Axis.Z) - 9.5, e = srodek.getValue(Axis.X) + 10.5
-        const p = srodek.getValue(Axis.Z) + 10.5, w = srodek.getValue(Axis.X) - 9.5
-        player.execute("execute " + wokol("sheep", 0, -17.5, 13.22, ",tag=owca") + " ~ ~ ~ tp @s ~" + s + " ~ " + n + " facing ~5 ~ " + n)
-        player.execute("execute " + wokol("sheep", 18.5, 0, 13.22, ",tag=owca") + " ~ ~ ~ tp @s " + e + " ~ ~" + s + " facing " + e + " ~ ~5")
-        player.execute("execute " + wokol("sheep", 1, 18.5, 13.22, ",tag=owca") + " ~ ~ ~ tp @s ~-" + s + " ~ " + p + " facing ~-5 ~ " + p)
-        player.execute("execute " + wokol("sheep", -17.5, 1, 13.22, ",tag=owca") + " ~ ~ ~ tp @s " + w + " ~ ~-" + s + " facing " + w + " ~ ~-5")
-        // Co 20 kroków owca zepchnięta do środka albo pod płot wraca na róg toru
-        ruchy += 1
-        if (ruchy % 20 == 0) {
-            player.execute("tp " + wokol("sheep", 0.5, 0.5, 9, ",tag=owca") + " " + xyz(-9.5, 0, -9.5))
-            player.execute("tp " + wokol("sheep", 0.5, 0.5, 40, ",tag=owca,rm=16.3") + " " + xyz(-9.5, 0, -9.5))
-        }
-    }
-
     // Za każdy kłębek wełny: punkty, a kłębek znika. Czarna wełna: wybuch.
     function sprawdz(k: number) {
         if (k == KolorOwcy.Czarna) {
@@ -149,12 +127,10 @@ namespace owce {
     }
 
     loops.forever(function () {
-        if (srodek && biegaja) ruch()
         if (srodek && liczy) {
             sprawdz(krok % 5)
             krok += 1
-        }
-        if (!(srodek && (biegaja || liczy))) loops.pause(200)
+        } else loops.pause(200)
     })
 
     // ===== zagroda =====
@@ -163,7 +139,6 @@ namespace owce {
         buduje = true
         przerwij = false
         wGrze = false
-        biegaja = false
         liczy = false
         const tu = player.position()
         if (!srodek) znajdzSrodek()
@@ -175,9 +150,9 @@ namespace owce {
         player.execute("kill @e[type=sheep,tag=owca]")
         blocks.fill(AIR, p(-23, 0, -23), p(23, 10, 23), FillOperation.Replace)
         blocks.fill(GRASS, p(-23, -1, -23), p(23, -1, 23), FillOperation.Replace)
-        // pas kamienia: trawa nie przejdzie na ziemię, więc ostrzyżone owce nie odrosną
         blocks.fill(STONE_BRICKS, p(-17, -1, -17), p(17, -1, 17), FillOperation.Replace)
-        bryla(-16, -1, -16, 16, -1, 16, "dirt")
+        // w środku trawa: owce ją skubią i odrasta im wełna
+        blocks.fill(GRASS, p(-16, -1, -16), p(16, -1, 16), FillOperation.Replace)
         bryla(-17, 0, -17, 17, 0, -17, "oak_fence")
         bryla(-17, 0, 17, 17, 0, 17, "oak_fence")
         bryla(-17, 0, -17, -17, 0, 17, "oak_fence")
@@ -224,13 +199,10 @@ namespace owce {
         startRundy = zegar()
         miejsce = 0
         punkty = [0, 0, 0, 0, 0]
-        predkoscStart = 3
+        predkosc = 1
         player.execute("kill @e[type=sheep,tag=owca]")
         if (naStado) naStado()
         else duzyNapis("Brak owiec!", "Dodaj bloczki do: owce i punkty")
-        player.execute("effect @e[type=sheep,tag=owca] slowness 99999 255 true")
-        predkosc = predkoscStart
-        biegaja = predkosc > 0 && !przerwij
         // odliczanie
         player.execute("title @s times 0 22 4")
         for (let i = 3; i > 0 && !przerwij; i--) {
@@ -251,7 +223,6 @@ namespace owce {
             else graj(60)
         }
         // koniec gry
-        biegaja = false
         liczy = false
         player.execute("kill @e[type=sheep,tag=owca]")
         loops.pause(1500) // owce zostawiają łupy chwilę po zniknięciu
@@ -292,7 +263,7 @@ namespace owce {
     }
 
     /**
-     * Wypuszcza owce danego koloru i ustala, ile punktów daje ich wełna. Rozstawia je równo dookoła toru.
+     * Wypuszcza owce danego koloru i ustala, ile punktów daje ich wełna. Rozstawia je po całej zagrodzie, owce chodzą same.
      */
     //% block="wypuść $ile owiec koloru $kolor za wełnę $pkt pkt"
     //% ile.defl=10 pkt.defl=1
@@ -303,27 +274,16 @@ namespace owce {
         const nazwa = "owca_" + NAZWA[kolor]
         player.execute("structure save " + nazwa + " " + xyz(WZOR_X[kolor] - 1, 0, -21) + " " + xyz(WZOR_X[kolor] + 1, 1, -19) + " true disk false")
         for (let i = 0; i < ile && !przerwij; i++) {
-            // 40 miejsc co 2 kratki na kwadracie 10 kratek od środka; skok o 7 miesza kolory
-            const t = ((miejsce * 7) % 40) * 2 + Math.floor(miejsce / 40)
+            // 80 miejsc w siatce 9 x 9 co 3 kratki (bez środka, tam staje gracz); skok o 37 miesza kolory
+            const t = (miejsce * 37) % 80
+            const g = t < 40 ? t : t + 1
+            const x = (g % 9) * 3 - 12 + Math.floor(miejsce / 80)
+            const z = Math.floor(g / 9) * 3 - 12
             miejsce += 1
-            const u = t % 20 - 10
-            const bok = Math.floor(t / 20) % 4
-            const x = bok == 0 ? u : bok == 1 ? 10 : bok == 2 ? -u : -10
-            const z = bok == 0 ? -10 : bok == 1 ? u : bok == 2 ? 10 : -u
             player.execute("structure load " + nazwa + " " + xyz(x - 1, 0, z - 1) + " 0_degrees none true false")
         }
-        player.execute("tag " + wokol("sheep", 0.5, 0.5, 16, ",tag=!owca") + " add " + NAZWA[kolor])
+        player.execute("tag " + wokol("sheep", 0.5, 0.5, 18, ",tag=!owca") + " add " + NAZWA[kolor])
         player.execute("tag @e[type=sheep,tag=" + NAZWA[kolor] + "] add owca")
-    }
-
-    /**
-     * Prędkość owiec na start (0 = stoją). W trakcie rundy co 20 sekund przyspieszają.
-     */
-    //% block="owce biegają z prędkością $v"
-    //% v.min=0 v.max=10 v.defl=3
-    //% weight=90
-    export function predkoscOwiec(v: number) {
-        predkoscStart = Math.max(0, Math.min(10, v))
     }
 
     // ===== część 2: runda =====
@@ -337,7 +297,7 @@ namespace owce {
     }
 
     /**
-     * Liczy punkty za wełnę przez podany czas. Co 20 sekund owce przyspieszają. Na końcu zapisuje rekord.
+     * Liczy punkty za wełnę przez podany czas. Co 20 sekund owce przyspieszają 1,5 raza, wełna odrasta. Na końcu zapisuje rekord.
      */
     //% block="graj przez $sekundy sekund"
     //% sekundy.defl=60
@@ -351,6 +311,7 @@ namespace owce {
         const startT = zegar()
         const koniecT = startT + Math.max(5, Math.min(300, sekundy)) * 20
         let nastepne = startT + 400
+        let odrost = startT + 160
         let sek = -1
         while (!przerwij && zegar() < koniecT) {
             const zostalo = Math.max(0, Math.ceil((koniecT - zegar()) / 20))
@@ -360,16 +321,22 @@ namespace owce {
             }
             if (zegar() >= nastepne) {
                 nastepne += 400
-                if (biegaja && predkosc < 10) {
-                    predkosc += 1
+                if (predkosc < 4) {
+                    predkosc *= 1.5
+                    // speed: każdy poziom +20%, więc 1,5x ≈ III, 2,25x ≈ VI, 3,4x ≈ XII
+                    player.execute("effect @e[type=sheep,tag=owca] speed 99999 " + (Math.round((predkosc - 1) / 0.2) - 1) + " true")
                     player.execute("title @s times 0 25 5")
                     duzyNapis("§eSzybciej!", "Owce przyspieszają")
                     dzwiek("random.orb")
                 }
             }
+            // co 8 s ostrzyżone owce odzyskują wełnę (to samo zdarzenie, co po zjedzeniu trawy)
+            if (zegar() >= odrost) {
+                odrost += 160
+                player.execute("event entity @e[type=sheep,tag=owca] minecraft:on_eat_block")
+            }
             loops.pause(100)
         }
-        biegaja = false
         doChwili(zegar() + 40) // dolicz wełnę podniesioną w ostatniej chwili
         liczy = false
         if (przerwij) return
