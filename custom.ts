@@ -1,4 +1,4 @@
-// Strzyżenie Owiec | 3.2.0 | Minecraft Education
+// Strzyżenie Owiec | 3.3.0 | Minecraft Education
 /**
  * Owce – bloczki do mini-gry Strzyżenie Owiec
  */
@@ -29,6 +29,7 @@ namespace owce {
     let liczy = false
     let krok = 0
     let pakiet = false // pakiet Owce-Pakiet liczy wełnę (MakeCode nie umie hasitem)
+    let czekaNaFarby = false // po zagrodzie: czy pilnować, aż gracz zużyje farby
     let miejsce = 0 // ile owiec już wypuszczono
     let naStado: () => void = null
     let naRunde: () => void = null
@@ -127,9 +128,7 @@ namespace owce {
         }
     }
 
-    // po kliknięciu ▶: podpowiedź, co wpisać w czacie
-    player.execute("title @s times 5 100 20")
-    duzyNapis("Wpisz w czacie: zagroda", "a potem: graj")
+    // po kliknięciu ▶: podpowiedź na czacie, co wpisać
     player.execute("tellraw @s {\"rawtext\":[{\"text\":\"§eWpisz w czacie §lzagroda§r§e, pomaluj owce, a potem wpisz §lgraj\"}]}")
 
     loops.forever(function () {
@@ -138,13 +137,33 @@ namespace owce {
             if (pakiet) player.execute("function owce/punkty")
             if (!pakiet || krok % 3 == 0) sprawdz(pakiet ? KolorOwcy.Czarna : krok % 5)
             krok += 1
-        } else loops.pause(200)
+        } else {
+            // funkcja z pakietu daje znacznik "pofarbowane", gdy gracz zużył wszystkie farby
+            if (czekaNaFarby && !wGrze) {
+                player.execute("function owce/farby")
+                if (warunek(gracze(",tag=pofarbowane"))) {
+                    czekaNaFarby = false
+                    player.execute("title @s times 5 60 10")
+                    duzyNapis("§aOwce pomalowane!", "Wpisz w czacie: graj")
+                    player.execute("tellraw @s {\"rawtext\":[{\"text\":\"§aOwce pomalowane! Wpisz w czacie §lgraj\"}]}")
+                    dzwiek("random.levelup")
+                }
+            }
+            loops.pause(500)
+        }
     })
+
+    function sprawdzPakiet(): boolean {
+        player.execute("tag @s remove owcePakiet")
+        player.execute("function owce/test")
+        return warunek(gracze(",tag=owcePakiet"))
+    }
 
     // ===== zagroda =====
     function zagroda() {
         while (buduje) loops.pause(100)
         buduje = true
+        czekaNaFarby = false
         przerwij = false
         wGrze = false
         liczy = false
@@ -179,6 +198,7 @@ namespace owce {
                 player.execute("summon sheep " + xyz(WZOR_X[k] + 0.5, 0, -19.5) + " spawn_adult")
             }
             player.execute("effect " + wokol("sheep", WZOR_X[k] + 0.5, -19.5, 2, "") + " slowness 99999 255 true")
+            player.execute("clear @s " + FARBA[k])
             player.execute("give @s " + FARBA[k] + " 1")
         }
         player.execute("scoreboard objectives add punkty dummy Punkty")
@@ -195,8 +215,10 @@ namespace owce {
         player.execute("kill " + wokol("item", 0, 0, 30, ""))
         player.execute("tp @s " + xyz(0.5, 0, -22.5) + " facing " + xyz(0.5, 0, -17))
         buduje = false
-        duzyNapis("Farbiarnia", "Pomaluj owce, potem wpisz: graj")
+        duzyNapis("Farbiarnia", "Pomaluj owce farbami")
         dzwiek("random.levelup")
+        player.execute("tag @s remove pofarbowane")
+        czekaNaFarby = sprawdzPakiet()
     }
 
     // ===== jedna gra: stado, odliczanie, runda, koniec =====
@@ -204,6 +226,7 @@ namespace owce {
         if (brakZagrody()) return
         while (buduje) loops.pause(100)
         wGrze = true
+        czekaNaFarby = false
         przerwij = false
         startRundy = zegar()
         miejsce = 0
@@ -319,9 +342,7 @@ namespace owce {
         for (let k = 0; k < 5; k++) player.execute("clear @s " + WELNA[k])
         wyzeruj()
         player.execute("tag @s remove bum")
-        player.execute("tag @s remove owcePakiet")
-        player.execute("function owce/test")
-        pakiet = warunek(gracze(",tag=owcePakiet"))
+        pakiet = sprawdzPakiet()
         if (!pakiet) player.say("Punkty liczy pakiet Owce-Pakiet: włącz go w ustawieniach świata (Pakiety zachowań).")
         player.execute("scoreboard objectives setdisplay sidebar punkty")
         liczy = true

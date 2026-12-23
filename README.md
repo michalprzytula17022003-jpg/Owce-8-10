@@ -25,7 +25,7 @@ Najpierw pomaluj 5 owiec w farbiarni – gra klonuje je jako kolorowe stado. Pom
 
 ## Pakiet Owce-Pakiet (raz na komputer, potrzebny do punktów)
 
-`Owce-Pakiet.mcpack` liczy punkty za wełnę i wybuch czarnej owcy (MakeCode wysyła komendy w starej wersji, w której nie da się sprawdzić wełny w ekwipunku) oraz ma wyrzutnie pełne kolorowych rakiet.
+`Owce-Pakiet.mcpack` liczy punkty za wełnę i wybuch czarnej owcy, pilnuje, kiedy owce są pomalowane (wtedy pokazuje „Wpisz w czacie: graj”) (MakeCode wysyła komendy w starej wersji, w której nie da się sprawdzić wełny w ekwipunku) oraz ma wyrzutnie pełne kolorowych rakiet.
 
 1. Pobierz `Owce-Pakiet.mcpack` z tego repozytorium i kliknij go dwa razy. Minecraft Education sam go zaimportuje.
 2. W ustawieniach świata wejdź w **Pakiety zachowań** i włącz **Strzyżenie Owiec: punkty i fajerwerki**.
