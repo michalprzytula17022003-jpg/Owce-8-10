@@ -23,15 +23,15 @@ Najpierw pomaluj 5 owiec w farbiarni – gra klonuje je jako kolorowe stado. Pom
 - Najlepszy wynik zapisuje się jako **Rekord** (na końcu rundy i w liście graczy pod Tab). „NOWY REKORD!”, gdy go pobijesz.
 - Bloczek **fajerwerki**: 16 salw z 43 wyrzutni dookoła zagrody.
 
-## Pakiet z fajerwerkami (raz na komputer)
+## Pakiet Owce-Pakiet (raz na komputer, potrzebny do punktów)
 
-`Owce-Fajerwerki.mcpack` ma gotowe wyrzutnie pełne kolorowych rakiet. Komendą nie da się zrobić kolorowej rakiety, dlatego są w pakiecie.
+`Owce-Pakiet.mcpack` liczy punkty za wełnę i wybuch czarnej owcy (MakeCode wysyła komendy w starej wersji, w której nie da się sprawdzić wełny w ekwipunku) oraz ma wyrzutnie pełne kolorowych rakiet.
 
-1. Pobierz `Owce-Fajerwerki.mcpack` z tego repozytorium i kliknij go dwa razy. Minecraft Education sam go zaimportuje.
-2. W ustawieniach świata wejdź w **Pakiety zachowań** i włącz **Strzyżenie Owiec: fajerwerki**.
+1. Pobierz `Owce-Pakiet.mcpack` z tego repozytorium i kliknij go dwa razy. Minecraft Education sam go zaimportuje.
+2. W ustawieniach świata wejdź w **Pakiety zachowań** i włącz **Strzyżenie Owiec: punkty i fajerwerki**.
 3. Wyeksportowany potem świat ma pakiet w środku.
 
-Bez pakietu rakiety są białe.
+Bez pakietu punkty się nie liczą (na czacie pojawi się przypomnienie), a rakiety są białe.
 
 ## Kod dziecka: 3 części
 

@@ -1,4 +1,4 @@
-// Strzyżenie Owiec | 3.0.0 | Minecraft Education
+// Strzyżenie Owiec | 3.1.0 | Minecraft Education
 /**
  * Owce – bloczki do mini-gry Strzyżenie Owiec
  */
@@ -28,6 +28,7 @@ namespace owce {
     let predkosc = 1 // ile razy szybciej niż na starcie
     let liczy = false
     let krok = 0
+    let pakiet = false // pakiet Owce-Pakiet liczy wełnę (MakeCode nie umie hasitem)
     let miejsce = 0 // ile owiec już wypuszczono
     let naStado: () => void = null
     let naRunde: () => void = null
@@ -111,10 +112,10 @@ namespace owce {
     // Za każdy kłębek wełny: punkty, a kłębek znika. Czarna wełna: wybuch.
     function sprawdz(k: number) {
         if (k == KolorOwcy.Czarna) {
-            if (warunek(gracze(",hasitem={item=black_wool}"))) {
+            if (warunek(gracze(pakiet ? ",tag=bum" : ",hasitem={item=black_wool}"))) {
                 player.execute("execute " + gracze("") + " ~ ~ ~ particle minecraft:huge_explosion_emitter ~ ~1 ~")
                 dzwiek("random.explode")
-                player.execute("clear @s black_wool")
+                player.execute(pakiet ? "tag @s remove bum" : "clear @s black_wool")
                 player.execute("title @s times 0 30 10")
                 duzyNapis("§cBUM!", "Czarna owca!")
                 if (gdyBum) gdyBum()
@@ -128,7 +129,9 @@ namespace owce {
 
     loops.forever(function () {
         if (srodek && liczy) {
-            sprawdz(krok % 5)
+            // funkcja z pakietu: punkty za każdy kolor, czarna wełna daje graczowi znacznik "bum"
+            if (pakiet) player.execute("function owce/punkty")
+            if (!pakiet || krok % 3 == 0) sprawdz(pakiet ? KolorOwcy.Czarna : krok % 5)
             krok += 1
         } else loops.pause(200)
     })
@@ -176,6 +179,7 @@ namespace owce {
         player.execute("scoreboard objectives add punkty dummy Punkty")
         player.execute("scoreboard objectives add rekord dummy Rekord")
         player.execute("scoreboard objectives add roznica dummy Roznica")
+        player.execute("scoreboard objectives add wartosc dummy Wartosc")
         player.execute("scoreboard objectives setdisplay sidebar punkty")
         player.execute("scoreboard objectives setdisplay list rekord")
         player.execute("scoreboard players set @s punkty 0")
@@ -203,6 +207,8 @@ namespace owce {
         player.execute("kill @e[type=sheep,tag=owca]")
         if (naStado) naStado()
         else duzyNapis("Brak owiec!", "Dodaj bloczki do: owce i punkty")
+        // kopie przejmują spowolnienie wzorca z farbiarni, więc je zdejmujemy
+        player.execute("effect @e[type=sheep,tag=owca] clear")
         // odliczanie
         player.execute("title @s times 0 22 4")
         for (let i = 3; i > 0 && !przerwij; i--) {
@@ -271,6 +277,7 @@ namespace owce {
     export function wypusc(ile: number, kolor: KolorOwcy, pkt: number) {
         if (przerwij || !srodek) return
         punkty[kolor] = pkt
+        player.execute("scoreboard players set " + NAZWA[kolor] + " wartosc " + pkt)
         const nazwa = "owca_" + NAZWA[kolor]
         player.execute("structure save " + nazwa + " " + xyz(WZOR_X[kolor] - 1, 0, -21) + " " + xyz(WZOR_X[kolor] + 1, 1, -19) + " true disk false")
         for (let i = 0; i < ile && !przerwij; i++) {
@@ -306,6 +313,11 @@ namespace owce {
         if (przerwij || !wGrze) return
         for (let k = 0; k < 5; k++) player.execute("clear @s " + WELNA[k])
         wyzeruj()
+        player.execute("tag @s remove bum")
+        player.execute("tag @s remove owcePakiet")
+        player.execute("function owce/test")
+        pakiet = warunek(gracze(",tag=owcePakiet"))
+        if (!pakiet) player.say("Punkty liczy pakiet Owce-Pakiet: włącz go w ustawieniach świata (Pakiety zachowań).")
         player.execute("scoreboard objectives setdisplay sidebar punkty")
         liczy = true
         const startT = zegar()
@@ -386,7 +398,7 @@ namespace owce {
     }
 
     /**
-     * Dużo kolorowych fajerwerków dookoła zagrody (kolorowe z pakietu Owce-Fajerwerki, bez niego białe)
+     * Dużo kolorowych fajerwerków dookoła zagrody (kolorowe z pakietu Owce-Pakiet, bez niego białe)
      */
     //% block="fajerwerki"
     //% weight=65
