@@ -1,17 +1,15 @@
 # Owce – Strzyżenie Owiec (Minecraft Education, MakeCode)
 
-Wersja 1.0.0. Rozszerzenie z różową zakładką **OWCE** do mini-gry dla dzieci.
+Wersja 2.0.0. Rozszerzenie z różową zakładką **OWCE** do mini-gry dla dzieci (zajęcia 45 min).
 
 ## Użyj jako rozszerzenia
 
-W MakeCode: **Nowy projekt → ROZSZERZENIA** → wklej `https://github.com/michalprzytula17022003-jpg/owce` → importuj.
+W MakeCode: **Nowy projekt → ROZSZERZENIA** → wklej `https://github.com/michalprzytula17022003-jpg/Owce-8-10` → importuj.
 Stary projekt trzyma starą wersję rozszerzenia, więc po każdej aktualizacji zakładaj nowy projekt.
 
-## Szybki test bez rozszerzenia
-
-Plik `wszystko-w-jednym.ts` = silnik + gotowa gra. Nowy projekt (BEZ rozszerzenia owce) → JavaScript → wklej całość → ▶.
-
 ## Gra
+
+Słowa na czacie działają same, bez bloczków „przy poleceniu czatu”:
 
 | Wpisz na czacie (T) | Co się dzieje |
 | --- | --- |
@@ -20,10 +18,9 @@ Plik `wszystko-w-jednym.ts` = silnik + gotowa gra. Nowy projekt (BEZ rozszerzeni
 
 Najpierw pomaluj 5 owiec w farbiarni – gra klonuje je jako kolorowe stado. Pomalowane owce zostają przy następnym `zagroda`.
 
-Punkty za kłębek wełny: czerwona 1, żółta 2, zielona 5, niebieska 10. Czarna wybucha i zeruje punkty.
-
-- Owce biegają po dwóch torach w przeciwne strony i co 20 sekund trochę przyspieszają.
-- Najlepszy wynik zapisuje się jako **Rekord** (widać go na końcu rundy i w liście graczy pod Tab). „NOWY REKORD!”, gdy go pobijesz.
+- 40 owiec rozstawionych równo dookoła toru, kolory przemieszane. Owce biegną w kółko po kwadracie wokół środka i co 20 sekund trochę przyspieszają.
+- Punkty za kłębek wełny ustala dziecko. Czarna owca wybucha.
+- Najlepszy wynik zapisuje się jako **Rekord** (na końcu rundy i w liście graczy pod Tab). „NOWY REKORD!”, gdy go pobijesz.
 - Bloczek **fajerwerki**: 16 salw z 43 wyrzutni dookoła zagrody.
 
 ## Pakiet z fajerwerkami (raz na komputer)
@@ -34,54 +31,42 @@ Punkty za kłębek wełny: czerwona 1, żółta 2, zielona 5, niebieska 10. Czar
 2. W ustawieniach świata wejdź w **Pakiety zachowań** i włącz **Strzyżenie Owiec: fajerwerki**.
 3. Wyeksportowany potem świat ma pakiet w środku.
 
-Bez pakietu gra też działa, ale rakiety są białe. Na czacie pojawi się wtedy jedna podpowiedź.
+Bez pakietu rakiety są białe.
 
-### Kod startowy dla dziecka (wklej w widoku JavaScript i przełącz na Bloki)
+## Kod dziecka: 3 części
+
+1. **owce i punkty** – ile owiec każdego koloru i ile punktów daje ich wełna.
+2. **runda** – ile trwa gra i co się dzieje na końcu.
+3. **gdy czarna owca wybuchnie** – co się dzieje po wybuchu.
+
+### Kod startowy (wklej w widoku JavaScript i przełącz na Bloki)
 
 ```typescript
-player.onChat("zagroda", function () {
+owce.owceIPunkty(function () {
 })
-player.onChat("graj", function () {
-    owce.odliczanie(3)
-    owce.wejdz()
-    owce.graj(60)
-    if (true) {
-    } else {
-    }
-    owce.koniec()
+owce.runda(function () {
+})
+owce.gdyCzarnaWybuchnie(function () {
 })
 ```
 
-### Rozwiązanie (wszystkie misje)
+### Rozwiązanie
 
 ```typescript
-player.onChat("zagroda", function () {
-    owce.zbudujZagrode()
+owce.owceIPunkty(function () {
+    owce.wypusc(12, KolorOwcy.Czerwona, 1)
+    owce.wypusc(10, KolorOwcy.Zolta, 2)
+    owce.wypusc(6, KolorOwcy.Zielona, 5)
+    owce.wypusc(4, KolorOwcy.Niebieska, 10)
+    owce.wypusc(8, KolorOwcy.Czarna, 0)
 })
-player.onChat("graj", function () {
-    owce.wypusc(30, KolorOwcy.Czerwona)
-    owce.wypusc(15, KolorOwcy.Zolta)
-    owce.wypusc(8, KolorOwcy.Zielona)
-    owce.wypusc(4, KolorOwcy.Niebieska)
-    owce.wypusc(10, KolorOwcy.Czarna)
-    owce.biegajcie(3)
-    owce.zaWelne(KolorOwcy.Czerwona, 1)
-    owce.zaWelne(KolorOwcy.Zolta, 2)
-    owce.zaWelne(KolorOwcy.Zielona, 5)
-    owce.zaWelne(KolorOwcy.Niebieska, 10)
-    owce.odliczanie(3)
-    owce.wejdz()
+owce.runda(function () {
     owce.graj(60)
     if (owce.mamPunktow(50)) {
-        owce.napis("MISTRZ STRZYŻENIA!", "Brawo!")
         owce.fajerwerki()
-    } else {
-        owce.napis("Spróbuj jeszcze raz", "Celuj w niebieskie!")
     }
-    owce.koniec()
 })
 owce.gdyCzarnaWybuchnie(function () {
     owce.wyzeruj()
-    owce.napis("BUM!", "Punkty od zera")
 })
 ```
