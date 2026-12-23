@@ -1,4 +1,4 @@
-// Strzyżenie Owiec | 3.1.0 | Minecraft Education
+// Strzyżenie Owiec | 3.2.0 | Minecraft Education
 /**
  * Owce – bloczki do mini-gry Strzyżenie Owiec
  */
@@ -126,6 +126,11 @@ namespace owce {
             player.execute("clear " + kto + " " + WELNA[k] + " -1 1")
         }
     }
+
+    // po kliknięciu ▶: podpowiedź, co wpisać w czacie
+    player.execute("title @s times 5 100 20")
+    duzyNapis("Wpisz w czacie: zagroda", "a potem: graj")
+    player.execute("tellraw @s {\"rawtext\":[{\"text\":\"§eWpisz w czacie §lzagroda§r§e, pomaluj owce, a potem wpisz §lgraj\"}]}")
 
     loops.forever(function () {
         if (srodek && liczy) {
