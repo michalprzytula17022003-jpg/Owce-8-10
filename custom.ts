@@ -1,4 +1,4 @@
-// Strzyżenie Owiec | 2.0.0 | Minecraft Education
+// Strzyżenie Owiec | 2.1.0 | Minecraft Education
 /**
  * Owce – bloczki do mini-gry Strzyżenie Owiec
  */
@@ -21,7 +21,6 @@ namespace owce {
     const WELNA = ["red_wool", "yellow_wool", "lime_wool", "blue_wool", "black_wool"]
     const FARBA = ["red_dye", "yellow_dye", "lime_dye", "blue_dye", "black_dye"]
     const WZOR_X = [-8, -4, 0, 4, 8] // gdzie w farbiarni stoi owca-wzór danego koloru
-    const TOR = 9 // owce biegną w kółko po kwadracie 9–16 kratek od środka
     const znacznik = "SrodekOwiec"
 
     let srodek: Position = null
@@ -31,6 +30,7 @@ namespace owce {
     let biegaja = false
     let liczy = false
     let krok = 0
+    let ruchy = 0
     let miejsce = 0 // ile owiec już stoi na torze
     let naStado: () => void = null
     let naRunde: () => void = null
@@ -78,11 +78,6 @@ namespace owce {
     function gracze(filtr: string): string {
         return wokol("player", 0.5, 0.5, 40, filtr)
     }
-    // Owce w prostokącie od (x1, z1) do (x2, z2) wokół środka
-    function owceW(x1: number, z1: number, x2: number, z2: number): string {
-        return "@e[type=sheep,tag=owca,x=" + (srodek.getValue(Axis.X) + x1) + ",y=" + (srodek.getValue(Axis.Y) - 1) +
-            ",z=" + (srodek.getValue(Axis.Z) + z1) + ",dx=" + (x2 - x1) + ",dy=3,dz=" + (z2 - z1) + "]"
-    }
     // Pod ziemią jest skrytka na złoty blok: tak kod sprawdza warunki w grze.
     function warunek(kto: string): boolean {
         klocek(2, -3, 2, "air")
@@ -116,15 +111,23 @@ namespace owce {
         return true
     }
 
-    // Owce biegną w kółko po kwadracie wokół środka. Każdy bok przesuwa swoje owce w swoją stronę.
+    // Owce biegną w kółko po kwadracie 10 kratek od środka. Za każdym bokiem jest kula (selektor r):
+    // owca w kuli idzie wzdłuż boku i jest dosuwana z powrotem na tor, więc popchnięta nie wypada.
+    // Kula sięga końca poprzedniego boku (tam owca skręca), ale nie następnego.
     function ruch() {
         const s = predkosc / 10
-        const a = TOR
-        const b = 16
-        player.execute("execute " + owceW(-b, -b, a, -a) + " ~ ~ ~ tp @s ~" + s + " ~ ~ facing ~5 ~ ~")
-        player.execute("execute " + owceW(a, -b, b, a) + " ~ ~ ~ tp @s ~ ~ ~" + s + " facing ~ ~ ~5")
-        player.execute("execute " + owceW(-a, a, b, b) + " ~ ~ ~ tp @s ~-" + s + " ~ ~ facing ~-5 ~ ~")
-        player.execute("execute " + owceW(-b, -a, -a, b) + " ~ ~ ~ tp @s ~ ~ ~-" + s + " facing ~ ~ ~-5")
+        const n = srodek.getValue(Axis.Z) - 9.5, e = srodek.getValue(Axis.X) + 10.5
+        const p = srodek.getValue(Axis.Z) + 10.5, w = srodek.getValue(Axis.X) - 9.5
+        player.execute("execute " + wokol("sheep", 0, -17.5, 13.22, ",tag=owca") + " ~ ~ ~ tp @s ~" + s + " ~ " + n + " facing ~5 ~ " + n)
+        player.execute("execute " + wokol("sheep", 18.5, 0, 13.22, ",tag=owca") + " ~ ~ ~ tp @s " + e + " ~ ~" + s + " facing " + e + " ~ ~5")
+        player.execute("execute " + wokol("sheep", 1, 18.5, 13.22, ",tag=owca") + " ~ ~ ~ tp @s ~-" + s + " ~ " + p + " facing ~-5 ~ " + p)
+        player.execute("execute " + wokol("sheep", -17.5, 1, 13.22, ",tag=owca") + " ~ ~ ~ tp @s " + w + " ~ ~-" + s + " facing " + w + " ~ ~-5")
+        // Co 20 kroków owca zepchnięta do środka albo pod płot wraca na róg toru
+        ruchy += 1
+        if (ruchy % 20 == 0) {
+            player.execute("tp " + wokol("sheep", 0.5, 0.5, 9, ",tag=owca") + " " + xyz(-9.5, 0, -9.5))
+            player.execute("tp " + wokol("sheep", 0.5, 0.5, 40, ",tag=owca,rm=16.3") + " " + xyz(-9.5, 0, -9.5))
+        }
     }
 
     // Za każdy kłębek wełny: punkty, a kłębek znika. Czarna wełna: wybuch.

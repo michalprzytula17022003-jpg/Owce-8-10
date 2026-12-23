@@ -18,7 +18,7 @@ Słowa na czacie działają same, bez bloczków „przy poleceniu czatu”:
 
 Najpierw pomaluj 5 owiec w farbiarni – gra klonuje je jako kolorowe stado. Pomalowane owce zostają przy następnym `zagroda`.
 
-- 40 owiec rozstawionych równo dookoła toru, kolory przemieszane. Owce biegną w kółko po kwadracie wokół środka i co 20 sekund trochę przyspieszają.
+- 40 owiec rozstawionych równo dookoła toru, kolory przemieszane. Owce biegną w kółko po kwadracie wokół środka, popchnięte same wracają na tor, co 20 sekund trochę przyspieszają.
 - Punkty za kłębek wełny ustala dziecko. Czarna owca wybucha.
 - Najlepszy wynik zapisuje się jako **Rekord** (na końcu rundy i w liście graczy pod Tab). „NOWY REKORD!”, gdy go pobijesz.
 - Bloczek **fajerwerki**: 16 salw z 43 wyrzutni dookoła zagrody.
